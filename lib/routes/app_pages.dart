@@ -11,8 +11,22 @@ import '../features/auth/presentation/screens/login_screen.dart';
 import '../features/auth/presentation/screens/splash_screen.dart';
 import '../features/buyer/home/presentation/bindings/buyer_home_binding.dart';
 import '../features/buyer/home/presentation/screens/buyer_home_screen.dart';
+import '../features/buyer/product_detail/presentation/bindings/product_detail_binding.dart';
+import '../features/buyer/product_detail/presentation/screens/product_detail_screen.dart';
+import '../features/buyer/search/presentation/bindings/shop_search_binding.dart';
+import '../features/buyer/search/presentation/screens/shop_search_screen.dart';
+import '../features/profile/presentation/bindings/profile_account_binding.dart';
+import '../features/profile/presentation/screens/buyer_profile_screens.dart';
+import '../features/seller/dashboard/presentation/bindings/seller_account_binding.dart';
 import '../features/seller/dashboard/presentation/bindings/seller_dashboard_binding.dart';
+import '../features/seller/dashboard/presentation/screens/seller_change_password_screen.dart';
 import '../features/seller/dashboard/presentation/screens/seller_dashboard_screen.dart';
+import '../features/seller/dashboard/presentation/screens/seller_edit_store_screen.dart';
+import '../features/seller/products/presentation/bindings/seller_product_form_binding.dart';
+import '../features/seller/products/presentation/bindings/seller_products_binding.dart';
+import '../features/seller/products/presentation/screens/create_product_screen.dart';
+import '../features/seller/products/presentation/screens/delete_product_confirm_screen.dart';
+import '../features/seller/products/presentation/screens/edit_product_screen.dart';
 import 'app_routes.dart';
 import 'middlewares/auth_middleware.dart';
 import 'middlewares/role_middleware.dart';
@@ -67,7 +81,8 @@ class AppPages {
     ),
     GetPage<void>(
       name: AppRoutes.buyerShopSearch,
-      page: () => const FoundationRoutePlaceholder(title: 'Search'),
+      page: () => const ShopSearchScreen(),
+      binding: ShopSearchBinding(),
       middlewares: _buyerGuards,
     ),
     GetPage<void>(
@@ -77,7 +92,8 @@ class AppPages {
     ),
     GetPage<void>(
       name: AppRoutes.buyerProductDetail,
-      page: () => const FoundationRoutePlaceholder(title: 'Product detail'),
+      page: () => const ProductDetailScreen(),
+      binding: ProductDetailBinding(),
       middlewares: _buyerGuards,
     ),
     GetPage<void>(
@@ -97,12 +113,14 @@ class AppPages {
     ),
     GetPage<void>(
       name: AppRoutes.buyerEditName,
-      page: () => const FoundationRoutePlaceholder(title: 'Edit your name'),
+      page: () => const BuyerEditNameScreen(),
+      binding: ProfileAccountBinding(),
       middlewares: _buyerGuards,
     ),
     GetPage<void>(
       name: AppRoutes.buyerChangePassword,
-      page: () => const FoundationRoutePlaceholder(title: 'Change password'),
+      page: () => const BuyerChangePasswordScreen(),
+      binding: ProfileAccountBinding(),
       middlewares: _buyerGuards,
     ),
 
@@ -135,12 +153,34 @@ class AppPages {
     ),
     GetPage<void>(
       name: AppRoutes.sellerEditName,
-      page: () => const FoundationRoutePlaceholder(title: 'Edit your name'),
+      page: () => const SellerEditStoreScreen(),
+      binding: SellerAccountBinding(),
       middlewares: _sellerGuards,
     ),
     GetPage<void>(
       name: AppRoutes.sellerChangePassword,
-      page: () => const FoundationRoutePlaceholder(title: 'Change password'),
+      page: () => const SellerChangePasswordScreen(),
+      binding: SellerAccountBinding(),
+      middlewares: _sellerGuards,
+    ),
+
+    // Seller Products (inventory CRUD)
+    GetPage<void>(
+      name: AppRoutes.sellerProductsCreate,
+      page: () => const CreateProductScreen(),
+      binding: SellerProductFormBinding(),
+      middlewares: _sellerGuards,
+    ),
+    GetPage<void>(
+      name: AppRoutes.sellerProductsEdit,
+      page: () => const EditProductScreen(),
+      binding: SellerProductFormBinding(),
+      middlewares: _sellerGuards,
+    ),
+    GetPage<void>(
+      name: AppRoutes.sellerProductsDelete,
+      page: () => const DeleteProductConfirmScreen(),
+      binding: SellerProductFormBinding(),
       middlewares: _sellerGuards,
     ),
 
