@@ -6,13 +6,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get/get.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:kroy_bikroy/core/config/api_endpoints.dart';
-import 'package:kroy_bikroy/core/config/app_config.dart';
-import 'package:kroy_bikroy/core/network/dio_client.dart';
-import 'package:kroy_bikroy/core/storage/token_storage.dart';
-import 'package:kroy_bikroy/core/widgets/app_buttons.dart';
-import 'package:kroy_bikroy/main.dart';
-import 'package:kroy_bikroy/routes/app_routes.dart';
+import 'package:multivendor_ecom/core/config/api_endpoints.dart';
+import 'package:multivendor_ecom/core/config/app_config.dart';
+import 'package:multivendor_ecom/core/network/dio_client.dart';
+import 'package:multivendor_ecom/core/storage/token_storage.dart';
+import 'package:multivendor_ecom/core/widgets/app_buttons.dart';
+import 'package:multivendor_ecom/main.dart';
+import 'package:multivendor_ecom/routes/app_routes.dart';
 
 import 'auth_test_helpers.dart';
 
@@ -47,7 +47,7 @@ ResponseBody _json(Map<String, dynamic> data, {int statusCode = 200}) {
 String _validJwt() {
   final exp =
       (DateTime.now().add(const Duration(minutes: 10)).millisecondsSinceEpoch ~/
-      1000);
+          1000);
   final h = base64Url.encode(utf8.encode('{"alg":"HS256"}'));
   final p = base64Url.encode(utf8.encode('{"exp":$exp}'));
   return '$h.$p.sig';
@@ -97,11 +97,14 @@ void main() {
               loginCalls++;
               final body = options.data as Map<String, dynamic>;
               if (body['password'] == 'wrongpass') {
-                return _json({
-                  'success': false,
-                  'message': 'Invalid email or password',
-                  'errorCode': 'UNAUTHORIZED',
-                }, statusCode: 401);
+                return _json(
+                  {
+                    'success': false,
+                    'message': 'Invalid email or password',
+                    'errorCode': 'UNAUTHORIZED',
+                  },
+                  statusCode: 401,
+                );
               }
               return _json(
                 sampleLoginEnvelope(
@@ -425,7 +428,7 @@ void main() {
                     'user': 'seller-1',
                     'createdAt': '2026-12-03T03:18:48.499Z',
                     'updatedAt': '2026-12-03T03:18:48.499Z',
-                  },
+                  }
                 ],
               });
             }
@@ -572,11 +575,14 @@ void main() {
               capturedAdminKey = body['adminKey'] as String?;
               if (capturedRole == 'admin') {
                 if (capturedAdminKey != 'valid-test-admin-key') {
-                  return _json({
-                    'success': false,
-                    'statusCode': 403,
-                    'message': 'Invalid admin registration key',
-                  }, statusCode: 403);
+                  return _json(
+                    {
+                      'success': false,
+                      'statusCode': 403,
+                      'message': 'Invalid admin registration key',
+                    },
+                    statusCode: 403,
+                  );
                 }
                 return _json(
                   sampleLoginEnvelope(
@@ -655,9 +661,7 @@ void main() {
           find.widgetWithText(AppPrimaryButton, 'Create account'),
         );
         await tester.pumpAndSettle();
-        await tester.tap(
-          find.widgetWithText(AppPrimaryButton, 'Create account'),
-        );
+        await tester.tap(find.widgetWithText(AppPrimaryButton, 'Create account'));
         await tester.pumpAndSettle();
 
         expect(Get.currentRoute, AppRoutes.register);
@@ -671,9 +675,7 @@ void main() {
           find.widgetWithText(AppPrimaryButton, 'Create account'),
         );
         await tester.pumpAndSettle();
-        await tester.tap(
-          find.widgetWithText(AppPrimaryButton, 'Create account'),
-        );
+        await tester.tap(find.widgetWithText(AppPrimaryButton, 'Create account'));
         await tester.pumpAndSettle();
 
         expect(capturedRole, 'admin');
@@ -703,9 +705,7 @@ void main() {
           find.widgetWithText(AppPrimaryButton, 'Create account'),
         );
         await tester.pumpAndSettle();
-        await tester.tap(
-          find.widgetWithText(AppPrimaryButton, 'Create account'),
-        );
+        await tester.tap(find.widgetWithText(AppPrimaryButton, 'Create account'));
         await tester.pumpAndSettle();
 
         expect(capturedRole, 'user');

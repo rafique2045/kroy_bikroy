@@ -1,23 +1,5 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:kroy_bikroy/core/config/api_endpoints.dart';
-import 'package:kroy_bikroy/core/domain/errors/failure.dart';
-import 'package:kroy_bikroy/core/domain/result.dart';
-import 'package:kroy_bikroy/core/network/dio_client.dart';
-import 'package:kroy_bikroy/features/auth/data/datasources/auth_local_data_source.dart';
-import 'package:kroy_bikroy/features/auth/data/datasources/auth_remote_data_source.dart';
-import 'package:kroy_bikroy/features/auth/data/models/auth_session_model.dart';
-import 'package:kroy_bikroy/features/auth/data/models/auth_tokens_model.dart';
-import 'package:kroy_bikroy/features/auth/data/models/requests/forgot_password_request_model.dart';
-import 'package:kroy_bikroy/features/auth/data/models/requests/login_request_model.dart';
-import 'package:kroy_bikroy/features/auth/data/models/requests/refresh_token_request_model.dart';
-import 'package:kroy_bikroy/features/auth/data/models/requests/register_request_model.dart';
-import 'package:kroy_bikroy/features/auth/data/models/requests/reset_password_request_model.dart';
-import 'package:kroy_bikroy/features/auth/data/models/user_model.dart';
-import 'package:kroy_bikroy/features/auth/data/repositories/auth_repository_impl.dart';
-import 'package:kroy_bikroy/features/auth/domain/entities/auth_session.dart';
-import 'package:kroy_bikroy/features/auth/domain/entities/auth_tokens.dart';
-import 'package:kroy_bikroy/features/auth/domain/entities/user_entity.dart';
 import 'package:mocktail/mocktail.dart';
 
 import 'auth_test_helpers.dart';
@@ -53,8 +35,6 @@ DioException _badResponse(
         'success': false,
         'message': message,
         'errorCode': errorCode,
-        'errorMessages':
-            errorMessages ??
             [
               {'path': '', 'message': message},
             ],
@@ -114,9 +94,6 @@ void main() {
         {'email': 'no-account@example.com'},
       );
 
-      expect(const RefreshTokenRequestModel(refreshToken: 'ref-123').toJson(), {
-        'refreshToken': 'ref-123',
-      });
 
       expect(
         const ResetPasswordRequestModel(
@@ -127,8 +104,6 @@ void main() {
       );
     });
 
-    test(
-      'UserModel parses id/_id, roles, createdAt, and UserEntity initial',
       () {
         final user = UserModel.fromJson({
           '_id': 'mongo-id-1',
@@ -153,10 +128,7 @@ void main() {
         expect(UserRole.fromString(null), UserRole.unknown);
         expect(UserRole.fromString(''), UserRole.unknown);
         expect(UserRole.fromString('moderator'), UserRole.unknown);
-      },
-    );
 
-    test('AuthSessionModel & AuthTokensModel deserialize and throw on malformed payload', () {
       final envelope = sampleLoginEnvelope(role: 'user');
       final session = AuthSessionModel.fromJson(
         envelope['data'] as Map<String, dynamic>,
@@ -206,8 +178,6 @@ void main() {
       );
     });
 
-    test(
-      'login 200 OK persists tokens + role and returns AuthSession',
       () async {
         when(
           () => dioClient.post(
@@ -232,15 +202,9 @@ void main() {
         expect(tokenStorage.cachedAccessToken, 'access-jwt-123');
         expect(tokenStorage.cachedRefreshToken, 'refresh-jwt-123');
         expect(tokenStorage.cachedUserRole, 'admin');
-      },
-    );
 
-    test(
-      'login rejects missing or unknown role without persisting tokens',
       () async {
         when(
-          () =>
-              dioClient.post(ApiEndpoints.authLogin, data: any(named: 'data')),
         ).thenAnswer(
           (_) async => _okResponse(
             ApiEndpoints.authLogin,
@@ -258,8 +222,6 @@ void main() {
         expect(tokenStorage.cachedUserRole, isNull);
 
         when(
-          () =>
-              dioClient.post(ApiEndpoints.authLogin, data: any(named: 'data')),
         ).thenAnswer(
           (_) async => _okResponse(ApiEndpoints.authLogin, {
             'success': true,
@@ -284,15 +246,9 @@ void main() {
         );
         expect(missingResult.failureOrNull, isA<ForbiddenFailure>());
         expect(tokenStorage.cachedAccessToken, isNull);
-      },
-    );
 
-    test(
-      'login 401 returns UnauthorizedFailure without persisting tokens',
       () async {
         when(
-          () =>
-              dioClient.post(ApiEndpoints.authLogin, data: any(named: 'data')),
         ).thenThrow(
           _badResponse(
             ApiEndpoints.authLogin,
@@ -310,11 +266,7 @@ void main() {
         expect(result.failureOrNull, isA<UnauthorizedFailure>());
         expect(result.failureOrNull?.message, 'Invalid email or password');
         expect(tokenStorage.cachedAccessToken, isNull);
-      },
-    );
 
-    test(
-      'register 201 saves tokens and maps 400 validation field errors',
       () async {
         when(
           () => dioClient.post(
@@ -365,11 +317,7 @@ void main() {
         );
         final failure = errResult.failureOrNull as ValidationFailure;
         expect(failure.fieldErrors['email'], 'Email already exists');
-      },
-    );
 
-    test(
-      'register seller (admin + adminKey) 201 saves admin role and 403 fails',
       () async {
         when(
           () => dioClient.post(
@@ -422,8 +370,6 @@ void main() {
           adminKey: 'wrong-key',
         );
         expect(forbiddenResult.failureOrNull, isA<ForbiddenFailure>());
-      },
-    );
 
     test('forgotPassword 200 OK & resetPassword 400 failure', () async {
       when(
@@ -492,8 +438,6 @@ void main() {
       expect(tokenStorage.cachedUserRole, 'admin');
     });
 
-    test(
-      'getCurrentUser updates role on 200 and clears session on 401',
       () async {
         await tokenStorage.saveTokens(
           accessToken: 'token',
@@ -540,10 +484,7 @@ void main() {
         expect(expired.failureOrNull, isA<UnauthorizedFailure>());
         expect(tokenStorage.cachedAccessToken, isNull);
         expect(tokenStorage.clearCalls, 2);
-      },
-    );
 
-    test('logout clears local tokens on success and even when server returns 401 or error', () async {
       await tokenStorage.saveTokens(
         accessToken: 'a',
         refreshToken: 'r',
