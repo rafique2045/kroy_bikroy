@@ -1,18 +1,18 @@
-import 'package:kroy_bikroy/core/storage/token_storage.dart';
-import 'package:kroy_bikroy/features/auth/data/models/auth_session_model.dart';
-import 'package:kroy_bikroy/features/auth/data/models/user_model.dart';
-import 'package:kroy_bikroy/features/auth/domain/entities/auth_session.dart';
-import 'package:kroy_bikroy/features/auth/domain/entities/auth_tokens.dart';
-import 'package:kroy_bikroy/features/auth/domain/entities/user_entity.dart';
+import 'package:multivendor_ecom/core/storage/token_storage.dart';
+import 'package:multivendor_ecom/features/auth/data/models/auth_session_model.dart';
+import 'package:multivendor_ecom/features/auth/data/models/user_model.dart';
+import 'package:multivendor_ecom/features/auth/domain/entities/auth_session.dart';
+import 'package:multivendor_ecom/features/auth/domain/entities/auth_tokens.dart';
+import 'package:multivendor_ecom/features/auth/domain/entities/user_entity.dart';
 
 class TestInMemoryTokenStorage implements TokenStorage {
   TestInMemoryTokenStorage({
     String? accessToken,
     String? refreshToken,
     String? userRole,
-  }) : _access = accessToken,
-       _refresh = refreshToken,
-       _role = userRole;
+  })  : _access = accessToken,
+        _refresh = refreshToken,
+        _role = userRole;
 
   String? _access;
   String? _refresh;

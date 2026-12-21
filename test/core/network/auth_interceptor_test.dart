@@ -3,9 +3,6 @@ import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:kroy_bikroy/core/config/api_endpoints.dart';
-import 'package:kroy_bikroy/core/config/app_config.dart';
-import 'package:kroy_bikroy/core/network/dio_client.dart';
 
 import '../../features/auth/auth_test_helpers.dart';
 

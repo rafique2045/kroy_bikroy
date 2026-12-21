@@ -1,23 +1,23 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get/get.dart';
-import 'package:kroy_bikroy/core/domain/errors/failure.dart';
-import 'package:kroy_bikroy/core/domain/result.dart';
-import 'package:kroy_bikroy/features/auth/domain/entities/auth_tokens.dart';
-import 'package:kroy_bikroy/features/auth/domain/entities/user_entity.dart';
-import 'package:kroy_bikroy/features/auth/domain/repositories/auth_repository.dart';
-import 'package:kroy_bikroy/features/auth/domain/usecases/bootstrap_session_usecase.dart';
-import 'package:kroy_bikroy/features/auth/domain/usecases/forgot_password_usecase.dart';
-import 'package:kroy_bikroy/features/auth/domain/usecases/login_usecase.dart';
-import 'package:kroy_bikroy/features/auth/domain/usecases/logout_usecase.dart';
-import 'package:kroy_bikroy/features/auth/domain/usecases/refresh_token_usecase.dart';
-import 'package:kroy_bikroy/features/auth/domain/usecases/register_usecase.dart';
-import 'package:kroy_bikroy/features/auth/domain/usecases/reset_password_usecase.dart';
-import 'package:kroy_bikroy/features/auth/presentation/controllers/forgot_password_controller.dart';
-import 'package:kroy_bikroy/features/auth/presentation/controllers/login_controller.dart';
-import 'package:kroy_bikroy/features/auth/presentation/controllers/register_controller.dart';
-import 'package:kroy_bikroy/features/auth/presentation/controllers/splash_controller.dart';
-import 'package:kroy_bikroy/routes/app_routes.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:multivendor_ecom/core/domain/errors/failure.dart';
+import 'package:multivendor_ecom/core/domain/result.dart';
+import 'package:multivendor_ecom/features/auth/domain/entities/auth_tokens.dart';
+import 'package:multivendor_ecom/features/auth/domain/entities/user_entity.dart';
+import 'package:multivendor_ecom/features/auth/domain/repositories/auth_repository.dart';
+import 'package:multivendor_ecom/features/auth/domain/usecases/bootstrap_session_usecase.dart';
+import 'package:multivendor_ecom/features/auth/domain/usecases/forgot_password_usecase.dart';
+import 'package:multivendor_ecom/features/auth/domain/usecases/login_usecase.dart';
+import 'package:multivendor_ecom/features/auth/domain/usecases/logout_usecase.dart';
+import 'package:multivendor_ecom/features/auth/domain/usecases/refresh_token_usecase.dart';
+import 'package:multivendor_ecom/features/auth/domain/usecases/register_usecase.dart';
+import 'package:multivendor_ecom/features/auth/domain/usecases/reset_password_usecase.dart';
+import 'package:multivendor_ecom/features/auth/presentation/controllers/forgot_password_controller.dart';
+import 'package:multivendor_ecom/features/auth/presentation/controllers/login_controller.dart';
+import 'package:multivendor_ecom/features/auth/presentation/controllers/register_controller.dart';
+import 'package:multivendor_ecom/features/auth/presentation/controllers/splash_controller.dart';
+import 'package:multivendor_ecom/routes/app_routes.dart';
 
 import 'auth_test_helpers.dart';
 
@@ -65,175 +65,158 @@ void main() {
       ).called(1);
     });
 
-    test(
-      'RegisterUseCase validates name and password length before API call',
-      () async {
-        final useCase = RegisterUseCase(repository);
+    test('RegisterUseCase validates name and password length before API call',
+        () async {
+      final useCase = RegisterUseCase(repository);
 
-        final emptyName = await useCase(
-          name: '   ',
-          email: 'a@b.com',
-          password: 'Password1',
-        );
-        expect(emptyName.failureOrNull, isA<ValidationFailure>());
+      final emptyName = await useCase(
+        name: '   ',
+        email: 'a@b.com',
+        password: 'Password1',
+      );
+      expect(emptyName.failureOrNull, isA<ValidationFailure>());
 
-        final shortPwd = await useCase(
-          name: 'Carol',
-          email: 'a@b.com',
-          password: '123',
-        );
-        expect(shortPwd.failureOrNull, isA<ValidationFailure>());
+      final shortPwd = await useCase(
+        name: 'Carol',
+        email: 'a@b.com',
+        password: '123',
+      );
+      expect(shortPwd.failureOrNull, isA<ValidationFailure>());
 
-        final missingAdminKey = await useCase(
-          name: 'Seller',
-          email: 'seller@b.com',
-          password: 'Password1',
-          role: UserRole.seller,
-          adminKey: '   ',
-        );
-        expect(missingAdminKey.failureOrNull, isA<ValidationFailure>());
+      final missingAdminKey = await useCase(
+        name: 'Seller',
+        email: 'seller@b.com',
+        password: 'Password1',
+        role: UserRole.seller,
+        adminKey: '   ',
+      );
+      expect(missingAdminKey.failureOrNull, isA<ValidationFailure>());
 
-        verifyNever(
-          () => repository.register(
-            name: any(named: 'name'),
-            email: any(named: 'email'),
-            password: any(named: 'password'),
-            role: any(named: 'role'),
-            adminKey: any(named: 'adminKey'),
-          ),
-        );
+      verifyNever(
+        () => repository.register(
+          name: any(named: 'name'),
+          email: any(named: 'email'),
+          password: any(named: 'password'),
+          role: any(named: 'role'),
+          adminKey: any(named: 'adminKey'),
+        ),
+      );
 
-        final session = sampleSession();
-        when(
-          () => repository.register(
-            name: 'Carol Both',
-            email: 'carol@marketplace.demo',
-            password: 'Demo@12345',
-            role: UserRole.buyer,
-            adminKey: null,
-          ),
-        ).thenAnswer((_) async => Success(session));
-
-        final valid = await useCase(
-          name: ' Carol Both ',
-          email: ' carol@marketplace.demo ',
+      final session = sampleSession();
+      when(
+        () => repository.register(
+          name: 'Carol Both',
+          email: 'carol@marketplace.demo',
           password: 'Demo@12345',
-        );
-        expect(valid.dataOrNull, session);
+          role: UserRole.buyer,
+          adminKey: null,
+        ),
+      ).thenAnswer((_) async => Success(session));
 
-        final sellerSession = sampleSession(role: UserRole.seller);
-        when(
-          () => repository.register(
-            name: 'Store Owner',
-            email: 'owner@marketplace.demo',
-            password: 'Demo@12345',
-            role: UserRole.seller,
-            adminKey: 'test-key-123',
-          ),
-        ).thenAnswer((_) async => Success(sellerSession));
+      final valid = await useCase(
+        name: ' Carol Both ',
+        email: ' carol@marketplace.demo ',
+        password: 'Demo@12345',
+      );
+      expect(valid.dataOrNull, session);
 
-        final validSeller = await useCase(
-          name: ' Store Owner ',
-          email: ' owner@marketplace.demo ',
+      final sellerSession = sampleSession(role: UserRole.seller);
+      when(
+        () => repository.register(
+          name: 'Store Owner',
+          email: 'owner@marketplace.demo',
           password: 'Demo@12345',
           role: UserRole.seller,
-          adminKey: ' test-key-123 ',
-        );
-        expect(validSeller.dataOrNull?.user.role, UserRole.seller);
-      },
-    );
+          adminKey: 'test-key-123',
+        ),
+      ).thenAnswer((_) async => Success(sellerSession));
 
-    test(
-      'ForgotPasswordUseCase & ResetPasswordUseCase validate and delegate',
-      () async {
-        when(() => repository.forgotPassword(email: 'user@example.com'))
-            .thenAnswer((_) async => const Success<void>(null));
+      final validSeller = await useCase(
+        name: ' Store Owner ',
+        email: ' owner@marketplace.demo ',
+        password: 'Demo@12345',
+        role: UserRole.seller,
+        adminKey: ' test-key-123 ',
+      );
+      expect(validSeller.dataOrNull?.user.role, UserRole.seller);
+    });
 
-        final forgot = await ForgotPasswordUseCase(repository)(
-          email: ' user@example.com ',
-        );
-        expect(forgot.isSuccess, isTrue);
+    test('ForgotPasswordUseCase & ResetPasswordUseCase validate and delegate',
+        () async {
+      when(
+        () => repository.forgotPassword(email: 'user@example.com'),
+      ).thenAnswer((_) async => const Success<void>(null));
 
-        final resetUseCase = ResetPasswordUseCase(repository);
-        final missingToken = await resetUseCase(
-          token: '  ',
-          newPassword: '123456',
-        );
-        expect(missingToken.failureOrNull, isA<ValidationFailure>());
+      final forgot = await ForgotPasswordUseCase(repository)(
+        email: ' user@example.com ',
+      );
+      expect(forgot.isSuccess, isTrue);
 
-        final shortNewPwd = await resetUseCase(
-          token: 'tok',
-          newPassword: '123',
-        );
-        expect(shortNewPwd.failureOrNull, isA<ValidationFailure>());
+      final resetUseCase = ResetPasswordUseCase(repository);
+      final missingToken = await resetUseCase(token: '  ', newPassword: '123456');
+      expect(missingToken.failureOrNull, isA<ValidationFailure>());
 
-        when(
-          () => repository.resetPassword(
-            token: 'tok',
-            newPassword: 'NewSecret123',
-          ),
-        ).thenAnswer((_) async => const Success<void>(null));
-        final okReset = await resetUseCase(
-          token: ' tok ',
-          newPassword: 'NewSecret123',
-        );
-        expect(okReset.isSuccess, isTrue);
-      },
-    );
+      final shortNewPwd = await resetUseCase(token: 'tok', newPassword: '123');
+      expect(shortNewPwd.failureOrNull, isA<ValidationFailure>());
 
-    test(
-      'RefreshTokenUseCase handles missing token vs valid rotation',
-      () async {
-        when(() => repository.getStoredRefreshToken())
-            .thenAnswer((_) async => null);
+      when(
+        () => repository.resetPassword(token: 'tok', newPassword: 'NewSecret123'),
+      ).thenAnswer((_) async => const Success<void>(null));
+      final okReset = await resetUseCase(
+        token: ' tok ',
+        newPassword: 'NewSecret123',
+      );
+      expect(okReset.isSuccess, isTrue);
+    });
 
-        final missing = await RefreshTokenUseCase(repository)();
-        expect(missing.failureOrNull, isA<UnauthorizedFailure>());
+    test('RefreshTokenUseCase handles missing token vs valid rotation',
+        () async {
+      when(() => repository.getStoredRefreshToken())
+          .thenAnswer((_) async => null);
 
-        when(() => repository.getStoredRefreshToken())
-            .thenAnswer((_) async => 'stored-refresh');
-        when(
-          () => repository.refreshToken(refreshToken: 'stored-refresh'),
-        ).thenAnswer(
-          (_) async =>
-              const Success(AuthTokens(accessToken: 'a2', refreshToken: 'r2')),
-        );
+      final missing = await RefreshTokenUseCase(repository)();
+      expect(missing.failureOrNull, isA<UnauthorizedFailure>());
 
-        final rotated = await RefreshTokenUseCase(repository)();
-        expect(rotated.dataOrNull?.accessToken, 'a2');
-      },
-    );
+      when(() => repository.getStoredRefreshToken())
+          .thenAnswer((_) async => 'stored-refresh');
+      when(() => repository.refreshToken(refreshToken: 'stored-refresh'))
+          .thenAnswer(
+        (_) async => const Success(
+          AuthTokens(accessToken: 'a2', refreshToken: 'r2'),
+        ),
+      );
 
-    test(
-      'BootstrapSessionUseCase routes empty, valid, 401, and network errors',
-      () async {
-        final useCase = BootstrapSessionUseCase(repository);
+      final rotated = await RefreshTokenUseCase(repository)();
+      expect(rotated.dataOrNull?.accessToken, 'a2');
+    });
 
-        when(() => repository.hasStoredSession())
-            .thenAnswer((_) async => false);
-        final noSession = await useCase();
-        expect(noSession.isSuccess, isTrue);
-        expect(noSession.dataOrNull, isNull);
+    test('BootstrapSessionUseCase routes empty, valid, 401, and network errors',
+        () async {
+      final useCase = BootstrapSessionUseCase(repository);
 
-        when(() => repository.hasStoredSession()).thenAnswer((_) async => true);
-        final user = sampleSession(role: UserRole.seller).user;
-        when(() => repository.getCurrentUser())
-            .thenAnswer((_) async => Success(user));
-        final active = await useCase();
-        expect(active.dataOrNull, user);
+      when(() => repository.hasStoredSession()).thenAnswer((_) async => false);
+      final noSession = await useCase();
+      expect(noSession.isSuccess, isTrue);
+      expect(noSession.dataOrNull, isNull);
 
-        when(() => repository.getCurrentUser())
-            .thenAnswer((_) async => const Err(UnauthorizedFailure()));
-        final invalid = await useCase();
-        expect(invalid.isSuccess, isTrue);
-        expect(invalid.dataOrNull, isNull);
+      when(() => repository.hasStoredSession()).thenAnswer((_) async => true);
+      final user = sampleSession(role: UserRole.seller).user;
+      when(() => repository.getCurrentUser())
+          .thenAnswer((_) async => Success(user));
+      final active = await useCase();
+      expect(active.dataOrNull, user);
 
-        when(() => repository.getCurrentUser())
-            .thenAnswer((_) async => const Err(NetworkFailure()));
-        final offline = await useCase();
-        expect(offline.failureOrNull, isA<NetworkFailure>());
-      },
-    );
+      when(() => repository.getCurrentUser())
+          .thenAnswer((_) async => const Err(UnauthorizedFailure()));
+      final invalid = await useCase();
+      expect(invalid.isSuccess, isTrue);
+      expect(invalid.dataOrNull, isNull);
+
+      when(() => repository.getCurrentUser())
+          .thenAnswer((_) async => const Err(NetworkFailure()));
+      final offline = await useCase();
+      expect(offline.failureOrNull, isA<NetworkFailure>());
+    });
 
     test('LogoutUseCase delegates to AuthRepository.logout', () async {
       when(() => repository.logout())
@@ -245,53 +228,51 @@ void main() {
   });
 
   group('Auth GetX Controllers', () {
-    test(
-      'SplashController routes unauthenticated, user, admin, and error retry',
-      () async {
-        String? navigatedRoute;
-        final controller = SplashController(
-          bootstrapSessionUseCase: BootstrapSessionUseCase(repository),
-          onOffAllNamed: (route, {arguments}) => navigatedRoute = route,
-        );
+    test('SplashController routes unauthenticated, user, admin, and error retry',
+        () async {
+      String? navigatedRoute;
+      final controller = SplashController(
+        bootstrapSessionUseCase: BootstrapSessionUseCase(repository),
+        onOffAllNamed: (route, {arguments}) => navigatedRoute = route,
+      );
 
-        when(() => repository.hasStoredSession())
-            .thenAnswer((_) async => false);
-        await controller.bootstrap();
-        expect(navigatedRoute, AppRoutes.login);
+      when(() => repository.hasStoredSession()).thenAnswer((_) async => false);
+      await controller.bootstrap();
+      expect(navigatedRoute, AppRoutes.login);
 
-        when(() => repository.hasStoredSession()).thenAnswer((_) async => true);
-        when(() => repository.getCurrentUser()).thenAnswer(
-          (_) async => Success(sampleSession(role: UserRole.buyer).user),
-        );
-        await controller.bootstrap();
-        expect(navigatedRoute, AppRoutes.buyerHome);
+      when(() => repository.hasStoredSession()).thenAnswer((_) async => true);
+      when(() => repository.getCurrentUser()).thenAnswer(
+        (_) async => Success(sampleSession(role: UserRole.buyer).user),
+      );
+      await controller.bootstrap();
+      expect(navigatedRoute, AppRoutes.buyerHome);
 
-        when(() => repository.getCurrentUser()).thenAnswer(
-          (_) async => Success(sampleSession(role: UserRole.seller).user),
-        );
-        await controller.bootstrap();
-        expect(navigatedRoute, AppRoutes.sellerDashboard);
+      when(() => repository.getCurrentUser()).thenAnswer(
+        (_) async => Success(sampleSession(role: UserRole.seller).user),
+      );
+      await controller.bootstrap();
+      expect(navigatedRoute, AppRoutes.sellerDashboard);
 
-        navigatedRoute = null;
-        when(() => repository.getCurrentUser()).thenAnswer(
-          (_) async => Success(sampleSession(role: UserRole.unknown).user),
-        );
-        await controller.bootstrap();
-        expect(navigatedRoute, isNull);
-        expect(controller.errorMessage.value, contains('Access denied'));
+      navigatedRoute = null;
+      when(() => repository.getCurrentUser()).thenAnswer(
+        (_) async => Success(sampleSession(role: UserRole.unknown).user),
+      );
+      await controller.bootstrap();
+      expect(navigatedRoute, isNull);
+      expect(controller.errorMessage.value, contains('Access denied'));
 
-        when(() => repository.getCurrentUser())
-            .thenAnswer((_) async => const Err(NetworkFailure()));
-        await controller.bootstrap();
-        expect(controller.errorMessage.value, isNotNull);
-        expect(controller.isLoading.value, isFalse);
+      when(() => repository.getCurrentUser())
+          .thenAnswer((_) async => const Err(NetworkFailure()));
+      await controller.bootstrap();
+      expect(controller.errorMessage.value, isNotNull);
+      expect(controller.isLoading.value, isFalse);
 
-        controller.continueToLogin();
-        expect(navigatedRoute, AppRoutes.login);
-      },
-    );
+      controller.continueToLogin();
+      expect(navigatedRoute, AppRoutes.login);
+    });
 
-    test('LoginController handles success navigation, failure errors, and field reset', () async {
+    test('LoginController handles success navigation, failure errors, and field reset',
+        () async {
       String? offAllRoute;
       String? pushedRoute;
       final controller = LoginController(
@@ -356,7 +337,9 @@ void main() {
       expect(pushedRoute, AppRoutes.register);
     });
 
-    test('RegisterController routes buyer & seller to distinct homes and blocks unknown roles', () async {
+    test(
+        'RegisterController routes buyer & seller to distinct homes and blocks unknown roles',
+        () async {
       String? offAllRoute;
       final controller = RegisterController(
         registerUseCase: RegisterUseCase(repository),
@@ -419,28 +402,27 @@ void main() {
       expect(offAllRoute, isNull);
     });
 
-    test(
-      'ForgotPasswordController pushes CheckYourInbox with email arg',
-      () async {
-        String? pushedRoute;
-        Object? pushedArgs;
-        final controller = ForgotPasswordController(
-          forgotPasswordUseCase: ForgotPasswordUseCase(repository),
-          onToNamed: (route, {arguments}) {
-            pushedRoute = route;
-            pushedArgs = arguments;
-          },
-        );
+    test('ForgotPasswordController pushes CheckYourInbox with email arg',
+        () async {
+      String? pushedRoute;
+      Object? pushedArgs;
+      final controller = ForgotPasswordController(
+        forgotPasswordUseCase: ForgotPasswordUseCase(repository),
+        onToNamed: (route, {arguments}) {
+          pushedRoute = route;
+          pushedArgs = arguments;
+        },
+      );
 
-        controller.emailController.text = 'carol@marketplace.demo';
-        when(() => repository.forgotPassword(email: 'carol@marketplace.demo'))
-            .thenAnswer((_) async => const Success<void>(null));
+      controller.emailController.text = 'carol@marketplace.demo';
+      when(
+        () => repository.forgotPassword(email: 'carol@marketplace.demo'),
+      ).thenAnswer((_) async => const Success<void>(null));
 
-        final ok = await controller.submit();
-        expect(ok, isTrue);
-        expect(pushedRoute, AppRoutes.checkInbox);
-        expect(pushedArgs, 'carol@marketplace.demo');
-      },
-    );
+      final ok = await controller.submit();
+      expect(ok, isTrue);
+      expect(pushedRoute, AppRoutes.checkInbox);
+      expect(pushedArgs, 'carol@marketplace.demo');
+    });
   });
 }
